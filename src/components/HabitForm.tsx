@@ -1,12 +1,10 @@
 import { Button } from "./Button";
 import { useState, type SubmitEvent } from "react";
+import { useHabits } from "../context/useHabits.js";
 
-type HabitFromProps = {
-  addHabit: (name: string) => void;
-};
-
-export function HabitForm({ addHabit }: HabitFromProps) {
+export function HabitForm() {
   const [name, setName] = useState("");
+  const { addHabit } = useHabits();
 
   function handleSubmit(e: SubmitEvent) {
     e.preventDefault();

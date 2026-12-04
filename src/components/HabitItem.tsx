@@ -1,5 +1,6 @@
 import { Button } from "./Button";
 import type { Habit } from "../types/habit";
+import { useHabits } from "../context/useHabits";
 import { isSameDay, subDays } from "date-fns";
 
 import {
@@ -12,11 +13,11 @@ import {
 
 type HabitItemProps = {
   habit: Habit;
-  deleteHabit: (id: string) => void;
-  toggleHabit: (id: string, date: Date) => void;
 };
 
-export function HabitItem({ habit, deleteHabit, toggleHabit }: HabitItemProps) {
+export function HabitItem({ habit }: HabitItemProps) {
+  const { deleteHabit, toggleHabit } = useHabits();
+
   const visibleDates = eachDayOfInterval({
     start: startOfWeek(new Date(), { weekStartsOn: 1 }),
     end: endOfWeek(new Date(), { weekStartsOn: 1 }),
@@ -29,7 +30,9 @@ export function HabitItem({ habit, deleteHabit, toggleHabit }: HabitItemProps) {
       <div className="flex items-center justify-between">
         <div className="flex gap-3 items-center">
           <span className="font-medium">{habit.name}</span>
-          {streak !== 0 && <span className="text-sm text-amber-400">🔥 {streak}</span>}
+          {streak !== 0 && (
+            <span className="text-sm text-amber-400">🔥 {streak}</span>
+          )}
         </div>
         <Button
           variant="ghost-destructive"
