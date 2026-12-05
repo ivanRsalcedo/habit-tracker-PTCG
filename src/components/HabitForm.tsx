@@ -19,6 +19,7 @@ export function HabitForm() {
     <form className="flex gap-2" onSubmit={handleSubmit}>
       <Input
         value={name}
+        aria-label="New habit"
         onChange={(e) => setName(e.target.value)}
         className="flex-1"
         placeholder="New habit..."

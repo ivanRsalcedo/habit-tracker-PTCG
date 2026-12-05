@@ -1,7 +1,7 @@
-import { isToday } from "date-fns";
+import { format, isToday } from "date-fns";
+import { IconPokeball } from "@tabler/icons-react";
 import { Button } from "./Button";
 import { useHabits } from "../context/useHabits";
-import { format } from "date-fns";
 
 type HeaderProps = {
   visibleDates: Date[];
@@ -15,21 +15,32 @@ export function Header({ visibleDates, onPrev, onNext }: HeaderProps) {
     h.completions.some((c) => isToday(c)),
   ).length;
 
-  const dateRange = `${format(visibleDates[0], "MMM d")} - ${format(visibleDates.at(-1)!, "MMM d")}`;
+  const dateRange = `${format(visibleDates[0], "MMM d")} – ${format(visibleDates.at(-1)!, "MMM d")}`;
 
   return (
     <header className="flex items-center justify-between">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">Habit Tracker</h1>
-        <span className="text-zinc-400 text-sm">
-          {doneToday} / {habits.length} done today
-        </span>
+      <div className="flex gap-2">
+        <IconPokeball
+          aria-hidden="true"
+          className="size-13 text-violet-400 sm:size-14"
+        />
+        <div className="flex flex-col">
+          <h1 className="text-2xl font-bold sm:text-3xl">Habit Tracker</h1>
+          <span className="text-zinc-400 text-sm">
+            {doneToday} / {habits.length} done today
+          </span>
+        </div>
       </div>
-      <div className="flex flex-col gap-1 items-end">
-        <span>{dateRange}</span>
-        <div className="flex items-center gap-3">
-          <Button onClick={onPrev}>Prev</Button>
+      <div className="flex flex-col items-end">
+        <span className="italic text-zinc-400">
+          {dateRange}
+        </span>
+        <div className="flex gap-2">
+          <Button className="px-3 py-0" onClick={onPrev}>
+            Prev
+          </Button>
           <Button
+            className="px-3 py-0"
             onClick={onNext}
             disabled={visibleDates.some((d) => isToday(d))}
           >

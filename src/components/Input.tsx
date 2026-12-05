@@ -12,7 +12,7 @@ export function Input({ variant = "default", className, ...props }: InputProps) 
     <input
       {...props}
       className={twMerge(
-        "rounded-lg outline-none focus:ring-2 focus:ring-violet-400 disabled:cursor-not-allowed disabled:opacity-30",
+        "min-w-0 rounded-lg outline-none focus:ring-2 focus:ring-violet-400 disabled:cursor-not-allowed disabled:opacity-30",
         getVariantStyles(variant),
         className,
       )}

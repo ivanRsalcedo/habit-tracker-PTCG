@@ -1,5 +1,6 @@
 import { Input } from "./Input";
 import { Button } from "./Button";
+import { IconTrash } from "@tabler/icons-react";
 import type { Habit } from "../types/habit";
 import { useHabits } from "../context/useHabits";
 import { useState } from "react";
@@ -46,18 +47,26 @@ export function HabitItem({ habit, visibleDates }: HabitItemProps) {
 
               if (event.key === "Escape") setName(habit.name);
             }}
+            title={habit.name}
             className="flex-1 text-xl"
           />
           {streak !== 0 && (
-            <span className="text-sm text-amber-400">🔥 {streak}</span>
+            <span
+              className="text-sm text-amber-400"
+              aria-label={`${streak} day streak`}
+            >
+              <span aria-hidden="true">🔥</span> {streak}
+            </span>
           )}
         </div>
         <Button
           variant="ghost-destructive"
           className="text-sm"
+          aria-label={`Delete ${habit.name}`}
+          title={`Delete ${habit.name}`}
           onClick={() => deleteHabit(habit.id)}
         >
-          Delete
+          <IconTrash size={20} aria-hidden="true" />
         </Button>
       </div>
       <div className="flex gap-1.5">
