@@ -1,6 +1,8 @@
+import { Input } from "./Input";
 import { Button } from "./Button";
 import type { Habit } from "../types/habit";
 import { useHabits } from "../context/useHabits";
+import { useState } from "react";
 import { isSameDay, subDays, format, isFuture } from "date-fns";
 
 type HabitItemProps = {
@@ -9,15 +11,43 @@ type HabitItemProps = {
 };
 
 export function HabitItem({ habit, visibleDates }: HabitItemProps) {
-  const { deleteHabit, toggleHabit } = useHabits();
+  const { deleteHabit, toggleHabit, renameHabit } = useHabits();
+  const [name, setName] = useState(habit.name);
 
   const streak = getStreak(habit.completions);
 
   return (
     <div className="rounded-xl bg-zinc-800 p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <div className="flex gap-3 items-center">
-          <span className="font-medium">{habit.name}</span>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center">
+          <Input
+            variant="inline"
+            aria-label={`Rename ${habit.name}`}
+            value={name}
+            maxLength={100}
+            onChange={(event) => setName(event.target.value)}
+            onBlur={(event) => {
+              const trimmedName = name.trim();
+
+              if (trimmedName === "") {
+                setName(habit.name);
+              } else {
+                renameHabit(habit.id, trimmedName);
+                setName(trimmedName);
+              }
+
+              event.currentTarget.scrollLeft = 0;
+            }}
+            onKeyDown={(event) => {
+              // Just to prevent accidental saves during IME input (e.g. Japanese)
+              if (event.nativeEvent.isComposing) return;
+
+              if (event.key === "Enter") event.currentTarget.blur();
+
+              if (event.key === "Escape") setName(habit.name);
+            }}
+            className="flex-1 text-xl"
+          />
           {streak !== 0 && (
             <span className="text-sm text-amber-400">🔥 {streak}</span>
           )}

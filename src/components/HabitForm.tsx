@@ -1,3 +1,4 @@
+import { Input } from "./Input";
 import { Button } from "./Button";
 import { useState, type SubmitEvent } from "react";
 import { useHabits } from "../context/useHabits.js";
@@ -16,10 +17,10 @@ export function HabitForm() {
 
   return (
     <form className="flex gap-2" onSubmit={handleSubmit}>
-      <input
+      <Input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        className="flex-1 rounded-lg bg-zinc-800 px-4 py-2 outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+        className="flex-1"
         placeholder="New habit..."
       />
       <Button

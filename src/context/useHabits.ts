@@ -6,6 +6,7 @@ type Context = {
   addHabit: (name: string) => void;
   deleteHabit: (id: string) => void;
   toggleHabit: (id: string, date: Date) => void;
+  renameHabit: (id: string, newName: string) => void;
 };
 
 export const HabitContext = createContext<null | Context>(null);

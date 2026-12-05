@@ -36,8 +36,19 @@ export function HabitProvider({ children }: HabitProviderProps) {
     );
   }
 
+  function renameHabit(id: string, newName: string) {
+    const trimmed = newName.trim();
+    if (trimmed === "") return;
+
+    setHabits((curr) =>
+      curr.map((h) => (h.id === id ? { ...h, name: trimmed } : h)),
+    );
+  }
+
   return (
-    <HabitContext value={{ habits, addHabit, deleteHabit, toggleHabit }}>
+    <HabitContext
+      value={{ habits, addHabit, deleteHabit, toggleHabit, renameHabit }}
+    >
       {children}
     </HabitContext>
   );
