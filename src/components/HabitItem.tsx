@@ -1,5 +1,6 @@
 import { Input } from "./Input";
 import { Button } from "./Button";
+import { DeleteHabitDialog } from "./DeleteHabitDialog";
 import { IconTrash } from "@tabler/icons-react";
 import type { Habit } from "../types/habit";
 import { useHabits } from "../context/useHabits";
@@ -14,6 +15,7 @@ type HabitItemProps = {
 export function HabitItem({ habit, visibleDates }: HabitItemProps) {
   const { deleteHabit, toggleHabit, renameHabit } = useHabits();
   const [name, setName] = useState(habit.name);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const streak = getStreak(habit.completions);
 
@@ -64,7 +66,7 @@ export function HabitItem({ habit, visibleDates }: HabitItemProps) {
           className="text-sm"
           aria-label={`Delete ${habit.name}`}
           title={`Delete ${habit.name}`}
-          onClick={() => deleteHabit(habit.id)}
+          onClick={() => setConfirmingDelete(true)}
         >
           <IconTrash size={20} aria-hidden="true" />
         </Button>
@@ -87,6 +89,16 @@ export function HabitItem({ habit, visibleDates }: HabitItemProps) {
           </Button>
         ))}
       </div>
+      {confirmingDelete && (
+        <DeleteHabitDialog
+          habitName={habit.name}
+          onClose={() => setConfirmingDelete(false)}
+          onConfirm={() => {
+            setConfirmingDelete(false);
+            deleteHabit(habit.id);
+          }}
+        />
+      )}
     </div>
   );
 }
