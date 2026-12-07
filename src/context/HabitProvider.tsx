@@ -3,13 +3,16 @@ import type { Habit } from "../types/habit";
 import { HabitContext } from "./useHabits";
 import { isSameDay } from "date-fns";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { getCompletionCount } from "../utils/rewards";
 
 type HabitProviderProps = {
   children: ReactNode;
 };
 
 export function HabitProvider({ children }: HabitProviderProps) {
-  const [habits, setHabits] = useLocalStorage<Habit[]>("Habits", []);
+  const [storedHabits, setHabits] = useLocalStorage<Habit[]>("Habits", []);
+  const habits = storedHabits.filter((habit) => !habit.archived);
+  const completedCount = getCompletionCount(storedHabits);
 
   function addHabit(name: string) {
     setHabits((curr) => [
@@ -19,7 +22,11 @@ export function HabitProvider({ children }: HabitProviderProps) {
   }
 
   function deleteHabit(id: string) {
-    setHabits((curr) => curr.filter((habit) => habit.id !== id));
+    setHabits((curr) =>
+      curr.map((habit) =>
+        habit.id === id ? { ...habit, archived: true } : habit,
+      ),
+    );
   }
 
   function toggleHabit(id: string, date: Date) {
@@ -47,7 +54,14 @@ export function HabitProvider({ children }: HabitProviderProps) {
 
   return (
     <HabitContext
-      value={{ habits, addHabit, deleteHabit, toggleHabit, renameHabit }}
+      value={{
+        habits,
+        completedCount,
+        addHabit,
+        deleteHabit,
+        toggleHabit,
+        renameHabit,
+      }}
     >
       {children}
     </HabitContext>

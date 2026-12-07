@@ -1,6 +1,7 @@
 import { Header } from "./components/Header";
 import { HabitForm } from "./components/HabitForm";
 import { HabitList } from "./components/HabitList";
+import { RewardsPanel } from "./components/RewardsPanel";
 import { HabitProvider } from "./context/HabitProvider";
 import { useState } from "react";
 import { addWeeks, eachDayOfInterval, endOfWeek, startOfWeek } from "date-fns";
@@ -23,6 +24,7 @@ export default function App() {
           onNext={() => setWeekOffset((o) => o + 1)}
           onPrev={() => setWeekOffset((o) => o - 1)}
         />
+        <RewardsPanel />
         <HabitForm />
         <HabitList visibleDates={visibleDates} />
       </div>

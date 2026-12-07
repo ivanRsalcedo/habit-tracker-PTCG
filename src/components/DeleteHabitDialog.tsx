@@ -18,8 +18,8 @@ export function DeleteHabitDialog({
   return (
     <Modal title="Delete habit?" onClose={onClose} descriptionId={descriptionId}>
       <p id={descriptionId} className="mt-2 break-words">
-        Delete &ldquo;{habitName}&rdquo; and its completion history? This can't be
-        undone.
+        Remove &ldquo;{habitName}&rdquo; from your habits? Your reward progress
+        will be kept. This can't be undone.
       </p>
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>

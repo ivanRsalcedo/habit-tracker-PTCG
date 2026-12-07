@@ -3,6 +3,7 @@ import type { Habit } from "../types/habit";
 
 type Context = {
   habits: Habit[];
+  completedCount: number;
   addHabit: (name: string) => void;
   deleteHabit: (id: string) => void;
   toggleHabit: (id: string, date: Date) => void;
