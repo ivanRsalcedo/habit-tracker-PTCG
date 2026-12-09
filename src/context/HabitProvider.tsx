@@ -3,7 +3,8 @@ import type { Habit } from "../types/habit";
 import { HabitContext } from "./useHabits";
 import { isSameDay } from "date-fns";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { getCompletionCount } from "../utils/rewards";
+import { COMPLETIONS_PER_PACK, getCompletionCount } from "../utils/rewards";
+import type { CollectedCard, Pack } from "../types/card";
 
 type HabitProviderProps = {
   children: ReactNode;
@@ -11,8 +12,28 @@ type HabitProviderProps = {
 
 export function HabitProvider({ children }: HabitProviderProps) {
   const [storedHabits, setHabits] = useLocalStorage<Habit[]>("Habits", []);
+  const [packs, setPacks] = useLocalStorage<Pack[]>("HabitPacks", []);
   const habits = storedHabits.filter((habit) => !habit.archived);
   const completedCount = getCompletionCount(storedHabits);
+  const remainingCompletions = Math.max(
+    0,
+    completedCount - packs.length * COMPLETIONS_PER_PACK,
+  );
+  const cardsById = new Map<string, CollectedCard>();
+  for (const pack of packs) {
+    for (const card of pack.cards) {
+      const existing = cardsById.get(card.id);
+      cardsById.set(card.id, {
+        ...card,
+        count: (existing?.count ?? 0) + 1,
+      });
+    }
+  }
+  const collectedCards = [...cardsById.values()];
+
+  function claimPack(pack: Pack) {
+    setPacks((curr) => [...curr, pack]);
+  }
 
   function addHabit(name: string) {
     setHabits((curr) => [
@@ -56,7 +77,9 @@ export function HabitProvider({ children }: HabitProviderProps) {
     <HabitContext
       value={{
         habits,
-        completedCount,
+        remainingCompletions,
+        collectedCards,
+        claimPack,
         addHabit,
         deleteHabit,
         toggleHabit,

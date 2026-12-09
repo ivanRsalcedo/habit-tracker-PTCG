@@ -1,13 +1,47 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconStack2 } from "@tabler/icons-react";
 import { Button } from "./Button";
 import { useHabits } from "../context/useHabits";
-import { COMPLETIONS_PER_PACK } from "../utils/rewards";
+import {
+  COMPLETIONS_PER_PACK,
+  createPack,
+  getLevel,
+} from "../utils/rewards";
+import { getCatalog, loadWithRetry } from "../card-api";
+import type { CardCatalog, CardSetBrief, Pack } from "../types/card";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { ChoosePackDialog } from "./ChoosePackDialog";
+import { PackOpeningDialog } from "./PackOpeningDialog";
+import { CollectionDialog } from "./CollectionDialog";
+import { SetLogo } from "./SetLogo";
 
 export function RewardsPanel() {
-  const { completedCount } = useHabits();
-  const [logoFailed, setLogoFailed] = useState(false);
-  const progress = Math.min(completedCount, COMPLETIONS_PER_PACK);
+  const { remainingCompletions, collectedCards, claimPack } = useHabits();
+  const collectedCount = collectedCards.length;
+  const [selectedId, setSelectedId] = useLocalStorage("HabitPreferredPack", "base1");
+  const [catalog, setCatalog] = useState<CardCatalog | null>(null);
+  const [openedPack, setOpenedPack] = useState<Pack | null>(null);
+  const [collectionOpen, setCollectionOpen] = useState(false);
+  const [chooserOpen, setChooserOpen] = useState(false);
+  const progress = Math.min(remainingCompletions, COMPLETIONS_PER_PACK);
+  const selectedSet =
+    catalog?.sets.find((set) => set.id === selectedId) ?? catalog?.sets[0];
+
+  useEffect(() => {
+    return loadWithRetry(getCatalog, setCatalog);
+  }, []);
+
+  function chooseSet(set: CardSetBrief) {
+    setSelectedId(set.id);
+    setChooserOpen(false);
+  }
+
+  function openPack() {
+    if (!selectedSet) return;
+    const pack = createPack(selectedSet);
+    claimPack(pack);
+    setOpenedPack(pack);
+  }
 
   return (
     <section
@@ -16,14 +50,13 @@ export function RewardsPanel() {
     >
       <div className="flex items-center justify-center sm:border-r sm:border-zinc-700 sm:pr-5">
         <div className="flex w-full max-w-64 items-center justify-center h-28">
-          {logoFailed ? (
-            <span className="text-xl font-semibold">Base Set</span>
+          {!selectedSet ? (
+            <span role="status">Loading pack…</span>
           ) : (
-            <img
-              src="https://assets.tcgdex.net/en/base/base1/logo.webp"
-              alt="Base Set"
-              className="size-full object-contain"
-              onError={() => setLogoFailed(true)}
+            <SetLogo
+              key={selectedSet.id}
+              name={selectedSet.name}
+              logo={selectedSet.logo}
             />
           )}
         </div>
@@ -31,17 +64,19 @@ export function RewardsPanel() {
       <div className="flex min-w-0 flex-col justify-center gap-3">
         <div className="flex items-center justify-between gap-3">
           <span className="text-2xl font-semibold sm:text-3xl">
-            <span className="text-zinc-400">Lv.</span> 1
+            <span className="text-zinc-400">Lv.</span> {getLevel(collectedCount)}
           </span>
           <Button
             variant="secondary"
             className="flex items-center gap-2 rounded-lg border border-zinc-600 px-3 py-2 text-violet-200"
-            disabled
-            aria-label="Collection, 0 cards"
+            onClick={() => setCollectionOpen(true)}
+            aria-label={`Collection, ${collectedCount} cards`}
             title="Collection"
           >
             <IconStack2 size={20} aria-hidden="true" />
-            <span className="text-xs font-medium sm:text-sm">0 / 10,000</span>
+            <span className="text-xs font-medium sm:text-sm">
+              {collectedCount} / {catalog ? catalog.cardCount.toLocaleString() : "…"}
+            </span>
           </Button>
         </div>
         <div
@@ -50,7 +85,7 @@ export function RewardsPanel() {
           aria-valuenow={progress}
           aria-valuemin={0}
           aria-valuemax={COMPLETIONS_PER_PACK}
-          aria-valuetext={`${completedCount} completions, ${COMPLETIONS_PER_PACK} per pack`}
+          aria-valuetext={`${remainingCompletions} completions, ${COMPLETIONS_PER_PACK} per pack`}
           className="relative h-6 rounded-full bg-zinc-700"
         >
           <div
@@ -58,21 +93,49 @@ export function RewardsPanel() {
             style={{ width: `${(progress / COMPLETIONS_PER_PACK) * 100}%` }}
           />
           <span className="absolute inset-0 grid place-items-center text-[10px] font-medium">
-            {completedCount} / {COMPLETIONS_PER_PACK}
+            {remainingCompletions} / {COMPLETIONS_PER_PACK}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Button
             variant="secondary"
             className="rounded-lg border border-zinc-600 px-3 py-2 text-sm"
+            onClick={() => setChooserOpen(true)}
           >
             Choose Pack
           </Button>
-          <Button className="rounded-lg px-3 py-2 text-sm font-medium">
+          <Button
+            className="rounded-lg px-3 py-2 text-sm font-medium"
+            disabled={
+              !selectedSet ||
+              remainingCompletions < COMPLETIONS_PER_PACK
+            }
+            onClick={openPack}
+          >
             Open Pack
           </Button>
         </div>
       </div>
+      {chooserOpen && (
+        <ChoosePackDialog
+          sets={catalog?.sets ?? null}
+          selectedId={selectedSet?.id ?? selectedId}
+          onChoose={chooseSet}
+          onClose={() => setChooserOpen(false)}
+        />
+      )}
+      {openedPack && (
+        <PackOpeningDialog
+          pack={openedPack}
+          onClose={() => setOpenedPack(null)}
+        />
+      )}
+      {collectionOpen && (
+        <CollectionDialog
+          cards={collectedCards}
+          onClose={() => setCollectionOpen(false)}
+        />
+      )}
     </section>
   );
 }

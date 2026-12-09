@@ -1,9 +1,12 @@
 import { createContext, useContext } from "react";
 import type { Habit } from "../types/habit";
+import type { CollectedCard, Pack } from "../types/card";
 
 type Context = {
   habits: Habit[];
-  completedCount: number;
+  remainingCompletions: number;
+  collectedCards: CollectedCard[];
+  claimPack: (pack: Pack) => void;
   addHabit: (name: string) => void;
   deleteHabit: (id: string) => void;
   toggleHabit: (id: string, date: Date) => void;
