@@ -13,7 +13,7 @@ export function CardArt({ card, loading }: CardArtProps) {
     <span
       role="img"
       aria-label={`${card.name}, image unavailable`}
-      className="grid aspect-[5/7] place-items-center rounded bg-zinc-700 text-sm"
+      className="grid aspect-[5/7] place-items-center bg-panel text-sm"
     >
       Image unavailable
     </span>

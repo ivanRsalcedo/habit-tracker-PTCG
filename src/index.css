@@ -1,6 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --color-dark: #2b4663;
+  --color-surface: #1d87ad;
+  --color-page: #092744;
+  --color-panel: #113760;
+  --color-panel-end: #005aa4;
+  --color-gold: #f7c815;
+  --color-ink: #CED4DA;
+  --color-muted: #c5e5f5;
+  --color-action: #136505;
+  --color-action-light: #84cc70;
+  --shadow-shell: 0 8px 15px 2px rgb(from var(--color-dark) r g b / 85%);
+  --shadow-panel: 0 3px 6px rgb(from var(--color-dark) r g b / 38%);
+}
+
 body {
-  background-color: var(--color-zinc-900);
-  color: var(--color-zinc-100);
+  color: var(--color-ink);
+  background: var(--color-ink);
 }

@@ -11,13 +11,13 @@ export function CollectionDialog({ cards, onClose }: CollectionDialogProps) {
   return (
     <Modal title="Collection" size="wide" onClose={onClose}>
       {cards.length === 0 ? (
-        <p className="mt-4 text-zinc-400">Your cards will appear here.</p>
+        <p className="mt-4 text-muted">Your cards will appear here.</p>
       ) : (
         <div className="mx-auto mt-4 grid max-w-xl grid-cols-3 gap-3">
           {cards.map((card) => (
             <figure key={card.id}>
               <CardArt card={card} loading="lazy" />
-              <figcaption className="mt-1 text-center text-sm text-zinc-400">
+              <figcaption className="mt-1 text-center text-sm text-muted">
                 {card.count}x
               </figcaption>
             </figure>

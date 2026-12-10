@@ -46,7 +46,7 @@ export function ChoosePackDialog({
             <Button
               key={set.id}
               variant="secondary"
-              className={`p-3 ${selectedId === set.id ? "ring-2 ring-violet-400" : ""}`}
+              className="p-3"
               aria-label={`Choose ${set.name}`}
               aria-pressed={selectedId === set.id}
               onClick={() => onChoose(set)}

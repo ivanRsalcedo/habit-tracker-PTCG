@@ -34,27 +34,27 @@ export function Modal({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={onClose}
-      className={`m-auto w-[calc(100%-2rem)] rounded-xl bg-zinc-800 p-4 text-zinc-100 backdrop:bg-black/100 ${size === "wide" ? "max-w-3xl" : "max-w-sm"}`}
+      className={`m-auto w-[calc(100%-2rem)] rounded-3xl border-4 border-gold bg-linear-to-b/srgb from-panel to-panel-end p-4 text-ink shadow-panel backdrop:bg-dark/76 ${size === "wide" ? "max-w-3xl" : "max-w-sm"}`}
     >
       <header
         className={
           headerContent
-            ? "grid grid-cols-[1fr_auto_1fr] items-start gap-3"
-            : "flex items-start justify-between gap-3"
+            ? "grid grid-cols-[1fr_auto_1fr] grid-rows-[auto_1fr] items-center gap-x-3"
+            : "flex items-center justify-between gap-3"
         }
       >
-        <h2 id={titleId} className="text-xl font-semibold">
+        <h2 id={titleId} className="text-xl font-semibold text-ink">
           {title}
         </h2>
-        {headerContent}
+        {headerContent && <div className="row-span-2">{headerContent}</div>}
         <Button
           type="button"
-          variant="secondary"
+          variant="destructive"
           className="justify-self-end p-2"
           aria-label="Close dialog"
           onClick={onClose}
         >
-          <IconX size={20} aria-hidden="true" />
+          <IconX size={20} stroke={3} viewBox="4 4 16 16" aria-hidden="true" />
         </Button>
       </header>
       {children}

@@ -18,15 +18,21 @@ export default function App() {
 
   return (
     <HabitProvider>
-      <div className="max-w-2xl mx-auto p-4 flex flex-col gap-4">
-        <Header
-          visibleDates={visibleDates}
-          onNext={() => setWeekOffset((o) => o + 1)}
-          onPrev={() => setWeekOffset((o) => o - 1)}
-        />
-        <RewardsPanel />
-        <HabitForm />
-        <HabitList visibleDates={visibleDates} />
+      <div className="bg-linear-to-b/srgb from-panel to-panel-end">
+        <div className="mx-auto max-w-4xl px-4 py-3">
+          <Header
+            visibleDates={visibleDates}
+            onNext={() => setWeekOffset((o) => o + 1)}
+            onPrev={() => setWeekOffset((o) => o - 1)}
+          />
+        </div>
+      </div>
+      <div className="mx-auto max-w-4xl p-3 sm:p-4">
+        <main className="flex flex-col gap-4 rounded-3xl border-4 border-gold bg-surface p-3 shadow-shell sm:p-4">
+          <RewardsPanel />
+          <HabitForm />
+          <HabitList visibleDates={visibleDates} />
+        </main>
       </div>
     </HabitProvider>
   );

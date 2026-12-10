@@ -26,7 +26,7 @@ export function HabitForm() {
       />
       <Button
         disabled={name.trim() === ""}
-        className="rounded-lg px-4 py-2 font-medium"
+        className="px-4 py-2 font-medium"
       >
         Add Habit
       </Button>

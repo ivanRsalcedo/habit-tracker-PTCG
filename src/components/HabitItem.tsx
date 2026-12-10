@@ -20,7 +20,7 @@ export function HabitItem({ habit, visibleDates }: HabitItemProps) {
   const streak = getStreak(habit.completions);
 
   return (
-    <div className="rounded-xl bg-zinc-800 p-4 flex flex-col gap-3">
+    <div className="flex flex-col gap-3 rounded-lg border-2 border-dark bg-linear-to-b/srgb from-panel to-panel-end p-4 shadow-panel">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center">
           <Input
@@ -54,7 +54,7 @@ export function HabitItem({ habit, visibleDates }: HabitItemProps) {
           />
           {streak !== 0 && (
             <span
-              className="text-sm text-amber-400"
+              className="text-sm text-gold"
               aria-label={`${streak} day streak`}
             >
               <span aria-hidden="true">🔥</span> {streak}
@@ -74,7 +74,7 @@ export function HabitItem({ habit, visibleDates }: HabitItemProps) {
       <div className="flex gap-1.5">
         {visibleDates.map((date) => (
           <Button
-            className="flex flex-1 flex-col items-center gap-0.5 rounded-lg text-xs"
+            className="flex flex-1 flex-col items-center gap-0.5 px-0 text-sm"
             key={date.toISOString()}
             disabled={isFuture(date)}
             onClick={() => toggleHabit(habit.id, date)}
