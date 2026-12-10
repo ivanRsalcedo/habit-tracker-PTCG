@@ -34,6 +34,23 @@ export default function App() {
           <HabitList visibleDates={visibleDates} />
         </main>
       </div>
+      <footer className="mt-18 bg-linear-to-b/srgb from-panel to-panel-end italic px-3 py-2 text-center text-xs text-muted">
+        <a
+          href="https://www.linkedin.com/in/ivanrsalcedo/"
+          className="text-ink hover:text-white"
+        >
+          ivan salcedo
+        </a>
+        <span aria-hidden="true" className="mx-2">
+          ·
+        </span>
+        <a
+          href="https://codeberg.org/ivansalcedo/habit-tracker-PTCG"
+          className="text-ink hover:text-white"
+        >
+          source code
+        </a>
+      </footer>
     </HabitProvider>
   );
 }
