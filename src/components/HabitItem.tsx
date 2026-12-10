@@ -107,6 +107,10 @@ function getStreak(completions: Date[]) {
   let streak = 0;
   let date = new Date();
 
+  if (!completions.some((c) => isSameDay(c, date))) {
+    date = subDays(date, 1);
+  }
+
   while (completions.some((c) => isSameDay(c, date))) {
     streak++;
     date = subDays(date, 1);
