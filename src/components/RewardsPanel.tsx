@@ -16,14 +16,14 @@ import { CollectionDialog } from "./CollectionDialog";
 import { SetLogo } from "./SetLogo";
 
 export function RewardsPanel() {
-  const { remainingCompletions, collectedCards, claimPack } = useHabits();
+  const { packPoints, collectedCards, claimPack } = useHabits();
   const collectedCount = collectedCards.length;
   const [selectedId, setSelectedId] = useLocalStorage("HabitPreferredPack", "base1");
   const [catalog, setCatalog] = useState<CardCatalog | null>(null);
   const [openedPack, setOpenedPack] = useState<Pack | null>(null);
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [chooserOpen, setChooserOpen] = useState(false);
-  const progress = Math.min(remainingCompletions, COMPLETIONS_PER_PACK);
+  const progress = Math.min(packPoints, COMPLETIONS_PER_PACK);
   const selectedSet =
     catalog?.sets.find((set) => set.id === selectedId) ?? catalog?.sets[0];
 
@@ -86,7 +86,7 @@ export function RewardsPanel() {
           aria-valuenow={progress}
           aria-valuemin={0}
           aria-valuemax={COMPLETIONS_PER_PACK}
-          aria-valuetext={`${remainingCompletions} completions, ${COMPLETIONS_PER_PACK} per pack`}
+          aria-valuetext={`${packPoints} completions, ${COMPLETIONS_PER_PACK} per pack`}
           className="relative h-7 overflow-hidden rounded-full border-2 border-dark bg-linear-to-b/srgb from-dark to-[#133958] to-[67%] [-webkit-text-stroke:2px_var(--color-dark)] [paint-order:stroke_fill]"
         >
           <div
@@ -94,7 +94,7 @@ export function RewardsPanel() {
             style={{ width: `${(progress / COMPLETIONS_PER_PACK) * 100}%` }}
           />
           <span className="absolute inset-0 grid place-items-center text-xs font-bold">
-            {remainingCompletions} / {COMPLETIONS_PER_PACK}
+            {packPoints} / {COMPLETIONS_PER_PACK}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -108,7 +108,7 @@ export function RewardsPanel() {
           <Button
             className="px-3 py-2 text-sm font-medium"
             disabled={
-              !selectedSet || remainingCompletions < COMPLETIONS_PER_PACK
+              !selectedSet || packPoints < COMPLETIONS_PER_PACK
             }
             onClick={openPack}
           >

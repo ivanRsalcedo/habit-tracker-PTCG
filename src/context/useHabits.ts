@@ -4,7 +4,7 @@ import type { CollectedCard, Pack } from "../types/card";
 
 type Context = {
   habits: Habit[];
-  remainingCompletions: number;
+  packPoints: number;
   collectedCards: CollectedCard[];
   claimPack: (pack: Pack) => void;
   addHabit: (name: string) => void;

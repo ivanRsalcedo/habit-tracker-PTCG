@@ -15,9 +15,9 @@ export function HabitProvider({ children }: HabitProviderProps) {
   const [packs, setPacks] = useLocalStorage<Pack[]>("HabitPacks", []);
   const habits = storedHabits.filter((habit) => !habit.archived);
   const completedCount = getCompletionCount(storedHabits);
-  const remainingCompletions = Math.max(
-    0,
-    completedCount - packs.length * COMPLETIONS_PER_PACK,
+  const [packPoints, setPackPoints] = useLocalStorage(
+    "HabitPackCompletions",
+    Math.max(0, completedCount - packs.length * COMPLETIONS_PER_PACK),
   );
   const cardsById = new Map<string, CollectedCard>();
   for (const pack of packs) {
@@ -33,6 +33,7 @@ export function HabitProvider({ children }: HabitProviderProps) {
 
   function claimPack(pack: Pack) {
     setPacks((curr) => [...curr, pack]);
+    setPackPoints((curr) => Math.max(0, curr - COMPLETIONS_PER_PACK));
   }
 
   function addHabit(name: string) {
@@ -51,10 +52,14 @@ export function HabitProvider({ children }: HabitProviderProps) {
   }
 
   function toggleHabit(id: string, date: Date) {
+    const habit = storedHabits.find((h) => h.id === id);
+    if (!habit) return;
+    const alreadyDone = habit.completions.some((c) => isSameDay(c, date));
+
+    setPackPoints((curr) => Math.max(0, curr + (alreadyDone ? -1 : 1)));
     setHabits((curr) =>
       curr.map((h) => {
         if (h.id !== id) return h;
-        const alreadyDone = h.completions.some((c) => isSameDay(c, date));
         const completions = alreadyDone
           ? h.completions.filter((c) => !isSameDay(c, date))
           : [...h.completions, date];
@@ -77,7 +82,7 @@ export function HabitProvider({ children }: HabitProviderProps) {
     <HabitContext
       value={{
         habits,
-        remainingCompletions,
+        packPoints,
         collectedCards,
         claimPack,
         addHabit,
