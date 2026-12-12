@@ -27,7 +27,7 @@ export default function App() {
           />
         </div>
       </div>
-      <div className="mx-auto max-w-4xl p-3 sm:p-4">
+      <div className="mx-auto w-full max-w-4xl flex-1 p-3 sm:p-4">
         <main className="flex flex-col gap-4 rounded-3xl border-4 border-gold bg-surface p-3 shadow-shell sm:p-4">
           <RewardsPanel />
           <HabitForm />
