@@ -133,6 +133,7 @@ export function RewardsPanel() {
       {collectionOpen && (
         <CollectionDialog
           cards={collectedCards}
+          catalog={catalog}
           onClose={() => setCollectionOpen(false)}
         />
       )}
