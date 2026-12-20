@@ -3,7 +3,7 @@ import type { Habit } from "../types/habit";
 import { HabitContext } from "./useHabits";
 import { isSameDay } from "date-fns";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { COMPLETIONS_PER_PACK, getCompletionCount } from "../utils/rewards";
+import { COMPLETIONS_PER_PACK } from "../utils/rewards";
 import type { CollectedCard, Pack } from "../types/card";
 
 type HabitProviderProps = {
@@ -12,27 +12,25 @@ type HabitProviderProps = {
 
 export function HabitProvider({ children }: HabitProviderProps) {
   const [storedHabits, setHabits] = useLocalStorage<Habit[]>("Habits", []);
-  const [packs, setPacks] = useLocalStorage<Pack[]>("HabitPacks", []);
-  const habits = storedHabits.filter((habit) => !habit.archived);
-  const completedCount = getCompletionCount(storedHabits);
-  const [packPoints, setPackPoints] = useLocalStorage(
-    "HabitPackCompletions",
-    Math.max(0, completedCount - packs.length * COMPLETIONS_PER_PACK),
+  const [collectedCards, setCollectedCards] = useLocalStorage<CollectedCard[]>(
+    "HabitCards",
+    [],
   );
-  const cardsById = new Map<string, CollectedCard>();
-  for (const pack of packs) {
-    for (const card of pack.cards) {
-      const existing = cardsById.get(card.id);
-      cardsById.set(card.id, {
-        ...card,
-        count: (existing?.count ?? 0) + 1,
-      });
-    }
-  }
-  const collectedCards = [...cardsById.values()];
+  const habits = storedHabits.filter((habit) => !habit.archived);
+  const [packPoints, setPackPoints] = useLocalStorage("HabitPackCompletions", 0);
 
   function claimPack(pack: Pack) {
-    setPacks((curr) => [...curr, pack]);
+    setCollectedCards((curr) => {
+      const cardsById = new Map(curr.map((card) => [card.id, card]));
+      for (const card of pack.cards) {
+        const existing = cardsById.get(card.id);
+        cardsById.set(card.id, {
+          ...card,
+          count: (existing?.count ?? 0) + 1,
+        });
+      }
+      return [...cardsById.values()];
+    });
     setPackPoints((curr) => Math.max(0, curr - COMPLETIONS_PER_PACK));
   }
 
