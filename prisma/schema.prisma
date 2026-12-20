@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String            @id @default(uuid())
+  email         String            @unique
+  username      String            @unique
+  passwordHash  String
+  packPoints    Int               @default(0)
+  preferredPack String            @default("base1")
+  createdAt     DateTime          @default(now())
+  habits        Habit[]
+  completions   HabitCompletion[]
+  cards         UserCard[]
+}
+
+model Habit {
+  id          String            @id @default(uuid())
+  userId      String
+  name        String
+  archived    Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completions HabitCompletion[]
+}
+
+model HabitCompletion {
+  habitId       String
+  userId        String
+  completedDate DateTime @db.Date
+  habit         Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([habitId, completedDate])
+}
+
+model UserCard {
+  userId String
+  cardId String
+  name   String
+  image  String
+  count  Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, cardId])
+}
