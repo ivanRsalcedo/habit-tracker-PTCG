@@ -21,6 +21,13 @@ model User {
   cards         UserCard[]
 }
 
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime
+}
+
 model Habit {
   id          String            @id @default(uuid())
   userId      String
