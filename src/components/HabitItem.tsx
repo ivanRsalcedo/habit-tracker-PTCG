@@ -1,6 +1,6 @@
 import { Input } from "./Input";
 import { Button } from "./Button";
-import { DeleteHabitDialog } from "./DeleteHabitDialog";
+import { DeleteHabitDialog } from "./modals/DeleteHabitDialog";
 import { IconTrash } from "@tabler/icons-react";
 import type { Habit } from "../types/habit";
 import { useHabits } from "../context/useHabits";

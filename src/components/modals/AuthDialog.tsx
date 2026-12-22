@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from "react";
-import { useHabits } from "../context/useHabits";
-import { Button } from "./Button";
-import { Input } from "./Input";
+import { useHabits } from "../../context/useHabits";
+import { Button } from "../Button";
+import { Input } from "../Input";
 import { Modal } from "./Modal";
 
 type AuthDialogProps = {

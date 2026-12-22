@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { IconX } from "@tabler/icons-react";
-import { Button } from "./Button";
+import { Button } from "../Button";
 
 type ModalProps = {
   title: string;

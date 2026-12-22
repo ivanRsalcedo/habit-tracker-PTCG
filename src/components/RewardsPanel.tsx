@@ -10,9 +10,9 @@ import {
 import { getCatalog, loadWithRetry } from "../card-api";
 import type { CardCatalog, CardSetBrief, Pack } from "../types/card";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { ChoosePackDialog } from "./ChoosePackDialog";
-import { PackOpeningDialog } from "./PackOpeningDialog";
-import { CollectionDialog } from "./CollectionDialog";
+import { ChoosePackDialog } from "./modals/ChoosePackDialog";
+import { PackOpeningDialog } from "./modals/PackOpeningDialog";
+import { CollectionDialog } from "./modals/CollectionDialog";
 import { SetLogo } from "./SetLogo";
 
 export function RewardsPanel() {

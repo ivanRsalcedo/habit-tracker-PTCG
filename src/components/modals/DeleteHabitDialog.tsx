@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Button } from "./Button";
+import { Button } from "../Button";
 import { Modal } from "./Modal";
 
 type DeleteHabitDialogProps = {

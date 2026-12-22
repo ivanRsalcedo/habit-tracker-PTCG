@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import type { CardBrief, Pack } from "../types/card";
-import { CardArt } from "./CardArt";
-import { CardDetail } from "./CardDetail";
+import type { CardBrief, Pack } from "../../types/card";
+import { CardArt } from "../CardArt";
+import { CardDetail } from "../CardDetail";
 import { Modal } from "./Modal";
-import { SetLogo } from "./SetLogo";
+import { SetLogo } from "../SetLogo";
 
 type PackOpeningDialogProps = {
   pack: Pack;

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { CardSetBrief } from "../types/card";
-import { Button } from "./Button";
-import { Input } from "./Input";
+import type { CardSetBrief } from "../../types/card";
+import { Button } from "../Button";
+import { Input } from "../Input";
 import { Modal } from "./Modal";
-import { SetLogo } from "./SetLogo";
+import { SetLogo } from "../SetLogo";
 
 type ChoosePackDialogProps = {
   sets: CardSetBrief[] | null;

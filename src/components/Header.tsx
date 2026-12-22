@@ -7,9 +7,9 @@ import {
   IconUserCircle,
   IconUsers,
 } from "@tabler/icons-react";
-import { AuthDialog } from "./AuthDialog";
+import { AuthDialog } from "./modals/AuthDialog";
 import { Button } from "./Button";
-import { Modal } from "./Modal";
+import { Modal } from "./modals/Modal";
 import { useHabits } from "../context/useHabits";
 
 type HeaderProps = {

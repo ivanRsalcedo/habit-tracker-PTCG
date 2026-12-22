@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { CardCatalog, CollectedCard } from "../types/card";
-import { CardArt } from "./CardArt";
-import { CardDetail } from "./CardDetail";
-import { Input } from "./Input";
+import type { CardCatalog, CollectedCard } from "../../types/card";
+import { CardArt } from "../CardArt";
+import { CardDetail } from "../CardDetail";
+import { Input } from "../Input";
 import { Modal } from "./Modal";
 
 type CollectionDialogProps = {
