@@ -1,48 +1,177 @@
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { format, isSameDay, parseISO } from "date-fns";
 import type { Habit } from "../types/habit";
-import { HabitContext } from "./useHabits";
-import { isSameDay } from "date-fns";
+import type { CardBrief, CollectedCard, Pack } from "../types/card";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { COMPLETIONS_PER_PACK } from "../utils/rewards";
-import type { CollectedCard, Pack } from "../types/card";
+import { HabitContext, type AuthUser } from "./useHabits";
 
 type HabitProviderProps = {
   children: ReactNode;
 };
 
+type ApiData = {
+  packPoints: number;
+  preferredPack: string;
+  habits: { id: string; name: string; completions: string[] }[];
+  cards: CollectedCard[];
+};
+
+function mergeCards(current: CollectedCard[], newCards: CardBrief[]) {
+  const cardsById = new Map(current.map((card) => [card.id, card]));
+  for (const card of newCards) {
+    const existing = cardsById.get(card.id);
+    cardsById.set(card.id, {
+      ...card,
+      count: (existing?.count ?? 0) + 1,
+    });
+  }
+  return [...cardsById.values()];
+}
+
 export function HabitProvider({ children }: HabitProviderProps) {
-  const [storedHabits, setHabits] = useLocalStorage<Habit[]>("Habits", []);
-  const [collectedCards, setCollectedCards] = useLocalStorage<CollectedCard[]>(
+  // no account state
+  const [storedHabits, setLocalHabits] = useLocalStorage<Habit[]>("Habits", []);
+  const [localCards, setLocalCards] = useLocalStorage<CollectedCard[]>(
     "HabitCards",
     [],
   );
-  const habits = storedHabits.filter((habit) => !habit.archived);
-  const [packPoints, setPackPoints] = useLocalStorage("HabitPackCompletions", 0);
+  const [localPoints, setLocalPoints] = useLocalStorage(
+    "HabitPackCompletions",
+    0,
+  );
+
+  // with account state
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [remoteHabits, setRemoteHabits] = useState<Habit[]>([]);
+  const [remoteCards, setRemoteCards] = useState<CollectedCard[]>([]);
+  const [remotePoints, setRemotePoints] = useState(0);
+
+  const habits = user
+    ? remoteHabits
+    : storedHabits.filter((habit) => !habit.archived);
+  const collectedCards = user ? remoteCards : localCards;
+  const packPoints = user ? remotePoints : localPoints;
+  const setHabits = user ? setRemoteHabits : setLocalHabits;
+  const setCards = user ? setRemoteCards : setLocalCards;
+  const setPoints = user ? setRemotePoints : setLocalPoints;
+
+  async function loadUserData() {
+    const res = await fetch("/api/data");
+    if (!res.ok) return;
+    const data = (await res.json()) as ApiData;
+    setRemotePoints(data.packPoints);
+    setRemoteCards(data.cards);
+    setRemoteHabits(
+      data.habits.map((h) => ({
+        id: h.id,
+        name: h.name,
+        completions: h.completions.map((d) => parseISO(d)),
+      })),
+    );
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then(async (me: AuthUser | null) => {
+        if (!active || !me) return;
+        setUser(me);
+        await loadUserData();
+      })
+      .catch(() => {
+        // API unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function login(email: string, password: string) {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) return data.error ?? "Could not sign in.";
+    setUser(data);
+    await loadUserData();
+    return null;
+  }
+
+  async function signup(email: string, username: string, password: string) {
+    const res = await fetch("/api/auth/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, username, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) return data.error ?? "Could not create account.";
+    setUser(data);
+    await loadUserData();
+    return null;
+  }
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    setUser(null);
+    setRemoteHabits([]);
+    setRemoteCards([]);
+    setRemotePoints(0);
+  }
 
   function claimPack(pack: Pack) {
-    setCollectedCards((curr) => {
-      const cardsById = new Map(curr.map((card) => [card.id, card]));
-      for (const card of pack.cards) {
-        const existing = cardsById.get(card.id);
-        cardsById.set(card.id, {
-          ...card,
-          count: (existing?.count ?? 0) + 1,
+    setCards((curr) => mergeCards(curr, pack.cards));
+    setPoints((curr) => Math.max(0, curr - COMPLETIONS_PER_PACK));
+
+    if (user) {
+      fetch("/api/packs/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cards: pack.cards }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data) setRemotePoints(data.packPoints);
         });
-      }
-      return [...cardsById.values()];
-    });
-    setPackPoints((curr) => Math.max(0, curr - COMPLETIONS_PER_PACK));
+    }
   }
 
   function addHabit(name: string) {
-    setHabits((curr) => [
+    if (user) {
+      fetch("/api/habits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((created) => {
+          if (created) {
+            setRemoteHabits((curr) => [
+              ...curr,
+              { id: created.id, name: created.name, completions: [] },
+            ]);
+          }
+        });
+      return;
+    }
+
+    setLocalHabits((curr) => [
       ...curr,
       { id: crypto.randomUUID(), name, completions: [] },
     ]);
   }
 
   function deleteHabit(id: string) {
-    setHabits((curr) =>
+    if (user) {
+      setRemoteHabits((curr) => curr.filter((h) => h.id !== id));
+      fetch(`/api/habits/${id}`, { method: "DELETE" });
+      return;
+    }
+
+    setLocalHabits((curr) =>
       curr.map((habit) =>
         habit.id === id ? { ...habit, archived: true } : habit,
       ),
@@ -50,21 +179,32 @@ export function HabitProvider({ children }: HabitProviderProps) {
   }
 
   function toggleHabit(id: string, date: Date) {
-    const habit = storedHabits.find((h) => h.id === id);
+    const habit = (user ? remoteHabits : storedHabits).find((h) => h.id === id);
     if (!habit) return;
     const alreadyDone = habit.completions.some((c) => isSameDay(c, date));
 
-    setPackPoints((curr) => Math.max(0, curr + (alreadyDone ? -1 : 1)));
+    setPoints((curr) => Math.max(0, curr + (alreadyDone ? -1 : 1)));
     setHabits((curr) =>
       curr.map((h) => {
         if (h.id !== id) return h;
         const completions = alreadyDone
           ? h.completions.filter((c) => !isSameDay(c, date))
           : [...h.completions, date];
-
         return { ...h, completions };
       }),
     );
+
+    if (user) {
+      fetch(`/api/habits/${id}/toggle`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: format(date, "yyyy-MM-dd") }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data) setRemotePoints(data.packPoints);
+        });
+    }
   }
 
   function renameHabit(id: string, newName: string) {
@@ -74,14 +214,26 @@ export function HabitProvider({ children }: HabitProviderProps) {
     setHabits((curr) =>
       curr.map((h) => (h.id === id ? { ...h, name: trimmed } : h)),
     );
+
+    if (user) {
+      fetch(`/api/habits/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmed }),
+      });
+    }
   }
 
   return (
     <HabitContext
       value={{
+        user,
         habits,
         packPoints,
         collectedCards,
+        login,
+        signup,
+        logout,
         claimPack,
         addHabit,
         deleteHabit,

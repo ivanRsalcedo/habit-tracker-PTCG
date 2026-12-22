@@ -71,7 +71,7 @@ export function HabitItem({ habit, visibleDates }: HabitItemProps) {
           <IconTrash size={20} aria-hidden="true" />
         </Button>
       </div>
-      <div className="flex gap-1.5">
+      <div className="flex">
         {visibleDates.map((date) => (
           <Button
             className="flex flex-1 flex-col items-center gap-0.5 px-0 text-sm"

@@ -2,10 +2,26 @@ import { createContext, useContext } from "react";
 import type { Habit } from "../types/habit";
 import type { CollectedCard, Pack } from "../types/card";
 
+export type AuthUser = {
+  id: string;
+  email: string;
+  username: string;
+  packPoints: number;
+  preferredPack: string;
+};
+
 type Context = {
+  user: AuthUser | null;
   habits: Habit[];
   packPoints: number;
   collectedCards: CollectedCard[];
+  login: (email: string, password: string) => Promise<string | null>;
+  signup: (
+    email: string,
+    username: string,
+    password: string,
+  ) => Promise<string | null>;
+  logout: () => Promise<void>;
   claimPack: (pack: Pack) => void;
   addHabit: (name: string) => void;
   deleteHabit: (id: string) => void;
