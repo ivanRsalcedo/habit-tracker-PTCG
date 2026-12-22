@@ -9,16 +9,20 @@ import {
 } from "../utils/rewards";
 import { getCatalog, loadWithRetry } from "../card-api";
 import type { CardCatalog, CardSetBrief, Pack } from "../types/card";
-import { useLocalStorage } from "../hooks/useLocalStorage";
 import { ChoosePackDialog } from "./modals/ChoosePackDialog";
 import { PackOpeningDialog } from "./modals/PackOpeningDialog";
 import { CollectionDialog } from "./modals/CollectionDialog";
 import { SetLogo } from "./SetLogo";
 
 export function RewardsPanel() {
-  const { packPoints, collectedCards, claimPack } = useHabits();
+  const {
+    packPoints,
+    preferredPack: selectedId,
+    setPreferredPack: setSelectedId,
+    collectedCards,
+    claimPack,
+  } = useHabits();
   const collectedCount = collectedCards.length;
-  const [selectedId, setSelectedId] = useLocalStorage("HabitPreferredPack", "base1");
   const [catalog, setCatalog] = useState<CardCatalog | null>(null);
   const [openedPack, setOpenedPack] = useState<Pack | null>(null);
   const [collectionOpen, setCollectionOpen] = useState(false);

@@ -40,18 +40,24 @@ export function HabitProvider({ children }: HabitProviderProps) {
     "HabitPackCompletions",
     0,
   );
+  const [localPreferredPack, setLocalPreferredPack] = useLocalStorage(
+    "HabitPreferredPack",
+    "base1",
+  );
 
   // with account state
   const [user, setUser] = useState<AuthUser | null>(null);
   const [remoteHabits, setRemoteHabits] = useState<Habit[]>([]);
   const [remoteCards, setRemoteCards] = useState<CollectedCard[]>([]);
   const [remotePoints, setRemotePoints] = useState(0);
+  const [remotePreferredPack, setRemotePreferredPack] = useState("base1");
 
   const habits = user
     ? remoteHabits
     : storedHabits.filter((habit) => !habit.archived);
   const collectedCards = user ? remoteCards : localCards;
   const packPoints = user ? remotePoints : localPoints;
+  const preferredPack = user ? remotePreferredPack : localPreferredPack;
   const setHabits = user ? setRemoteHabits : setLocalHabits;
   const setCards = user ? setRemoteCards : setLocalCards;
   const setPoints = user ? setRemotePoints : setLocalPoints;
@@ -61,6 +67,7 @@ export function HabitProvider({ children }: HabitProviderProps) {
     if (!res.ok) return;
     const data = (await res.json()) as ApiData;
     setRemotePoints(data.packPoints);
+    setRemotePreferredPack(data.preferredPack);
     setRemoteCards(data.cards);
     setRemoteHabits(
       data.habits.map((h) => ({
@@ -120,6 +127,21 @@ export function HabitProvider({ children }: HabitProviderProps) {
     setRemoteHabits([]);
     setRemoteCards([]);
     setRemotePoints(0);
+    setRemotePreferredPack("base1");
+  }
+
+  function setPreferredPack(packId: string) {
+    if (user) {
+      setRemotePreferredPack(packId);
+      fetch("/api/preferences", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preferredPack: packId }),
+      });
+      return;
+    }
+
+    setLocalPreferredPack(packId);
   }
 
   function claimPack(pack: Pack) {
@@ -230,11 +252,13 @@ export function HabitProvider({ children }: HabitProviderProps) {
         user,
         habits,
         packPoints,
+        preferredPack,
         collectedCards,
         login,
         signup,
         logout,
         claimPack,
+        setPreferredPack,
         addHabit,
         deleteHabit,
         toggleHabit,

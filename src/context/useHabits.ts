@@ -14,6 +14,7 @@ type Context = {
   user: AuthUser | null;
   habits: Habit[];
   packPoints: number;
+  preferredPack: string;
   collectedCards: CollectedCard[];
   login: (email: string, password: string) => Promise<string | null>;
   signup: (
@@ -23,6 +24,7 @@ type Context = {
   ) => Promise<string | null>;
   logout: () => Promise<void>;
   claimPack: (pack: Pack) => void;
+  setPreferredPack: (packId: string) => void;
   addHabit: (name: string) => void;
   deleteHabit: (id: string) => void;
   toggleHabit: (id: string, date: Date) => void;
