@@ -4,7 +4,9 @@ import session from "express-session";
 import passport from "passport";
 import { authRouter } from "./auth.ts";
 import { prisma } from "./db.ts";
+import { friendsRouter } from "./friends.ts";
 import { habitsRouter } from "./habits.ts";
+import { wishlistRouter } from "./wishlist.ts";
 
 const app = express();
 app.use(express.json());
@@ -35,6 +37,8 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api", habitsRouter);
+app.use("/api", friendsRouter);
+app.use("/api", wishlistRouter);
 
 const port = Number(process.env.PORT ?? 3001);
 app.listen(port, () => {

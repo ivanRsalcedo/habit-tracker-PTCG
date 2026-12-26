@@ -17,6 +17,10 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+export function getUserId(req: Express.Request) {
+  return (req.user as PublicUser).id;
+}
+
 export const authRouter = Router();
 
 authRouter.post("/signup", async (req, res, next) => {

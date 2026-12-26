@@ -8,8 +8,8 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 import { AuthDialog } from "./modals/AuthDialog";
+import { FriendsDialog } from "./modals/FriendsDialog";
 import { Button } from "./Button";
-import { Modal } from "./modals/Modal";
 import { useHabits } from "../context/useHabits";
 
 type HeaderProps = {
@@ -64,7 +64,7 @@ export function Header({ visibleDates, onPrev, onNext }: HeaderProps) {
           </Button>
         </div>
       </div>
-      <div className="flex w-full items-center justify-center gap-4 border-t border-white/10 pt-2 sm:w-auto sm:flex-col sm:items-end sm:gap-0 sm:border-t-0 sm:pt-0">
+      <div className="flex w-full items-center justify-center gap-4 border-t border-white/10 pt-2 sm:ml-2 sm:w-auto sm:flex-col sm:items-end sm:gap-0 sm:border-t-0 sm:border-l sm:pl-4 sm:pt-0">
           <Button
             className="px-3 py-0 sm:hidden"
             aria-label="Previous week"
@@ -106,11 +106,7 @@ export function Header({ visibleDates, onPrev, onNext }: HeaderProps) {
           </div>
         </div>
       {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} />}
-      {friendsOpen && (
-        <Modal title="Friends" onClose={() => setFriendsOpen(false)}>
-          <p className="mt-4 text-muted">Not yet!!</p>
-        </Modal>
-      )}
+      {friendsOpen && <FriendsDialog onClose={() => setFriendsOpen(false)} />}
     </header>
   );
 }

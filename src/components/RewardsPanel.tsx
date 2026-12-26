@@ -135,11 +135,7 @@ export function RewardsPanel() {
         />
       )}
       {collectionOpen && (
-        <CollectionDialog
-          cards={collectedCards}
-          catalog={catalog}
-          onClose={() => setCollectionOpen(false)}
-        />
+        <CollectionDialog onClose={() => setCollectionOpen(false)} />
       )}
     </section>
   );

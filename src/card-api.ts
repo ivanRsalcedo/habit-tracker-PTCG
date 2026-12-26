@@ -32,7 +32,7 @@ export function loadWithRetry<T>(
   };
 }
 
-export async function getCatalog(): Promise<CardCatalog> {
+async function fetchCatalog(): Promise<CardCatalog> {
   const [sets, cards] = await Promise.all([
     request<CardSetBrief[]>("sets"),
     request<CardBrief[]>("cards?category=eq:Pokemon&image=notnull:"),
@@ -51,4 +51,15 @@ export async function getCatalog(): Promise<CardCatalog> {
     sets: availableSets,
     cardCount: availableSets.reduce((total, set) => total + set.cards.length, 0),
   };
+}
+
+let catalogPromise: Promise<CardCatalog> | null = null;
+
+export function getCatalog() {
+  // only run if still null
+  catalogPromise ??= fetchCatalog().catch((error) => {
+    catalogPromise = null;
+    throw error;
+  });
+  return catalogPromise;
 }

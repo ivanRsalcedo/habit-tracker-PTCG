@@ -1,38 +1,73 @@
-import { useState } from "react";
-import type { CardCatalog, CollectedCard } from "../../types/card";
-import { CardArt } from "../CardArt";
+import { useEffect, useState } from "react";
+import { getCatalog, loadWithRetry } from "../../card-api";
+import { useHabits } from "../../context/useHabits";
+import type { CardBrief, CardCatalog } from "../../types/card";
+import { Button } from "../Button";
 import { CardDetail } from "../CardDetail";
+import { CardGrid, type GridCard } from "../CardGrid";
 import { Input } from "../Input";
 import { Modal } from "./Modal";
 
-type CollectionDialogProps = {
-  cards: CollectedCard[];
-  catalog: CardCatalog | null;
-  onClose: () => void;
-};
+type Filter = "owned" | "all" | "missing" | "wishlist";
 
-export function CollectionDialog({
-  cards,
-  catalog,
-  onClose,
-}: CollectionDialogProps) {
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: "owned", label: "Owned" },
+  { id: "all", label: "All" },
+  { id: "missing", label: "Missing" },
+  { id: "wishlist", label: "Wishlist" },
+];
+
+export function CollectionDialog({ onClose }: { onClose: () => void }) {
+  const { user, collectedCards, wishlist, toggleWishlist } = useHabits();
+  const [catalog, setCatalog] = useState<CardCatalog | null>(null);
+  const [filter, setFilter] = useState<Filter>("owned");
   const [selectedSetId, setSelectedSetId] = useState("");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<CollectedCard | null>(null);
+  const [selected, setSelected] = useState<GridCard | null>(null);
+
+  useEffect(() => loadWithRetry(getCatalog, setCatalog), []);
+
+  const ownedById = new Map(collectedCards.map((card) => [card.id, card]));
   const selectedSet = catalog?.sets.find((set) => set.id === selectedSetId);
-  const setCards = selectedSetId
-    ? cards.filter(
-        (card) => card.id.slice(0, card.id.lastIndexOf("-")) === selectedSetId,
-      )
-    : cards;
-  const ownedCount = setCards.length;
-  const totalCount = selectedSet?.cards.length ?? catalog?.cardCount;
+  const catalogCards = catalog?.sets.flatMap((set) => set.cards) ?? [];
+  const inSet = (card: CardBrief) =>
+    !selectedSetId ||
+    card.id.slice(0, card.id.lastIndexOf("-")) === selectedSetId;
+
+  let source: CardBrief[] = collectedCards;
+  if (filter === "wishlist") source = wishlist;
+  else if (filter === "all") source = catalogCards;
+  else if (filter === "missing")
+    source = catalogCards.filter((card) => !ownedById.has(card.id));
+
   const normalizedQuery = query.trim().toLowerCase();
-  const visibleCards = normalizedQuery
-    ? setCards.filter((card) =>
-        card.name.toLowerCase().includes(normalizedQuery),
-      )
-    : setCards;
+  const matches: GridCard[] = source
+    .filter(inSet)
+    .filter((card) => card.name.toLowerCase().includes(normalizedQuery))
+    .map((card) => ({
+      id: card.id,
+      name: card.name,
+      image: card.image,
+      count: ownedById.get(card.id)?.count ?? 0,
+    }));
+
+  const ownedCount = collectedCards.filter(inSet).length;
+  const totalCount = selectedSet?.cards.length ?? catalog?.cardCount;
+
+  function getEmptyMessage() {
+    if (filter === "owned" && collectedCards.length === 0) {
+      return "Your cards will appear here.";
+    }
+    if (filter === "wishlist" && wishlist.length === 0) {
+      return user
+        ? "Tap the heart on a card to add it to your wishlist."
+        : "Create an account or sign in to use wishlists.";
+    }
+    if ((filter === "all" || filter === "missing") && !catalog) {
+      return "Loading cards…";
+    }
+    return "No matching cards.";
+  }
 
   return (
     <Modal title="Collection" size="wide" onClose={onClose}>
@@ -40,24 +75,27 @@ export function CollectionDialog({
         <CardDetail
           card={selected}
           count={selected.count}
+          wishlisted={wishlist.some((item) => item.id === selected.id)}
+          onToggleWishlist={user ? () => toggleWishlist(selected) : undefined}
           onBack={() => setSelected(null)}
         />
       ) : (
         <>
           <p className="mt-4 text-sm text-muted">
-            {ownedCount.toLocaleString()} / {totalCount?.toLocaleString() ?? "…"} cards
+            {ownedCount.toLocaleString()} /{" "}
+            {totalCount?.toLocaleString() ?? "…"} cards
           </p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <Input
               type="search"
-              aria-label="Search collection"
+              aria-label="Search cards"
               placeholder="Search cards…"
               className="w-full sm:min-w-0 sm:flex-1"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
             <select
-              aria-label="Filter collection by pack"
+              aria-label="Filter by pack"
               className="w-full rounded-lg border-2 border-dark bg-page/60 px-3 py-2 text-ink outline-none focus:border-ink sm:w-auto sm:max-w-64"
               value={selectedSetId}
               onChange={(event) => setSelectedSetId(event.target.value)}
@@ -70,30 +108,28 @@ export function CollectionDialog({
               ))}
             </select>
           </div>
-          {visibleCards.length === 0 ? (
-            <p className="mt-4 text-muted">
-              {cards.length === 0
-                ? "Your cards will appear here."
-                : "No matching cards."}
-            </p>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {FILTERS.map(({ id, label }) => (
+              <Button
+                key={id}
+                type="button"
+                variant={filter === id ? "primary" : "secondary"}
+                aria-pressed={filter === id}
+                className="px-1 py-1.5 text-xs sm:text-sm"
+                onClick={() => setFilter(id)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+          {matches.length === 0 ? (
+            <p className="mt-4 text-muted">{getEmptyMessage()}</p>
           ) : (
-            <div className="mx-auto mt-4 grid max-w-xl grid-cols-3 gap-3">
-              {visibleCards.map((card) => (
-                <figure key={card.id}>
-                  <button
-                    type="button"
-                    aria-label={`Inspect ${card.name}`}
-                    className="cursor-pointer transition-transform duration-150 ease-out hover:scale-105"
-                    onClick={() => setSelected(card)}
-                  >
-                    <CardArt card={card} loading="lazy" />
-                  </button>
-                  <figcaption className="mt-1 text-center text-sm text-muted">
-                    {card.count}x
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <CardGrid
+              key={`${filter}-${selectedSetId}-${query}`}
+              cards={matches}
+              onSelect={setSelected}
+            />
           )}
         </>
       )}

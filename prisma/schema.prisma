@@ -16,9 +16,50 @@ model User {
   packPoints    Int               @default(0)
   preferredPack String            @default("base1")
   createdAt     DateTime          @default(now())
-  habits        Habit[]
-  completions   HabitCompletion[]
-  cards         UserCard[]
+  habits           Habit[]
+  completions      HabitCompletion[]
+  cards            UserCard[]
+  sentRequests     Friendship[]      @relation("SentRequests")
+  receivedRequests Friendship[]      @relation("ReceivedRequests")
+  wishlist         WishlistItem[]
+  sentGifts        Gift[]            @relation("SentGifts")
+  receivedGifts    Gift[]            @relation("ReceivedGifts")
+}
+
+model Friendship {
+  id          String   @id @default(uuid())
+  requesterId String
+  addresseeId String
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  requester   User     @relation("SentRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee   User     @relation("ReceivedRequests", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+}
+
+model WishlistItem {
+  userId    String
+  cardId    String
+  name      String
+  image     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, cardId])
+}
+
+model Gift {
+  id          String   @id @default(uuid())
+  senderId    String
+  recipientId String
+  cardId      String
+  cardName    String
+  cardImage   String
+  seen        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  sender      User     @relation("SentGifts", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("ReceivedGifts", fields: [recipientId], references: [id], onDelete: Cascade)
 }
 
 model Session {

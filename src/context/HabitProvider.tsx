@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { format, isSameDay, parseISO } from "date-fns";
 import type { Habit } from "../types/habit";
 import type { CardBrief, CollectedCard, Pack } from "../types/card";
@@ -15,6 +15,7 @@ type ApiData = {
   preferredPack: string;
   habits: { id: string; name: string; completions: string[] }[];
   cards: CollectedCard[];
+  wishlist: CardBrief[];
 };
 
 function mergeCards(current: CollectedCard[], newCards: CardBrief[]) {
@@ -51,6 +52,8 @@ export function HabitProvider({ children }: HabitProviderProps) {
   const [remoteCards, setRemoteCards] = useState<CollectedCard[]>([]);
   const [remotePoints, setRemotePoints] = useState(0);
   const [remotePreferredPack, setRemotePreferredPack] = useState("base1");
+  const [wishlist, setWishlist] = useState<CardBrief[]>([]);
+  const [unseenGifts, setUnseenGifts] = useState(0);
 
   const habits = user
     ? remoteHabits
@@ -62,12 +65,20 @@ export function HabitProvider({ children }: HabitProviderProps) {
   const setCards = user ? setRemoteCards : setLocalCards;
   const setPoints = user ? setRemotePoints : setLocalPoints;
 
-  async function loadUserData() {
+  const refreshUnseenGifts = useCallback(async () => {
+    const res = await fetch("/api/gifts/unseen").catch(() => null);
+    if (!res?.ok) return;
+    const data = await res.json();
+    setUnseenGifts(data.count);
+  }, []);
+
+  const loadUserData = useCallback(async () => {
     const res = await fetch("/api/data");
     if (!res.ok) return;
     const data = (await res.json()) as ApiData;
     setRemotePoints(data.packPoints);
     setRemotePreferredPack(data.preferredPack);
+    setWishlist(data.wishlist);
     setRemoteCards(data.cards);
     setRemoteHabits(
       data.habits.map((h) => ({
@@ -76,7 +87,8 @@ export function HabitProvider({ children }: HabitProviderProps) {
         completions: h.completions.map((d) => parseISO(d)),
       })),
     );
-  }
+    await refreshUnseenGifts();
+  }, [refreshUnseenGifts]);
 
   useEffect(() => {
     let active = true;
@@ -93,7 +105,7 @@ export function HabitProvider({ children }: HabitProviderProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadUserData]);
 
   async function login(email: string, password: string) {
     const res = await fetch("/api/auth/login", {
@@ -128,6 +140,8 @@ export function HabitProvider({ children }: HabitProviderProps) {
     setRemoteCards([]);
     setRemotePoints(0);
     setRemotePreferredPack("base1");
+    setWishlist([]);
+    setUnseenGifts(0);
   }
 
   function setPreferredPack(packId: string) {
@@ -149,6 +163,9 @@ export function HabitProvider({ children }: HabitProviderProps) {
     setPoints((curr) => Math.max(0, curr - COMPLETIONS_PER_PACK));
 
     if (user) {
+      setWishlist((curr) =>
+        curr.filter((item) => !pack.cards.some((card) => card.id === item.id)),
+      );
       fetch("/api/packs/claim", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -160,6 +177,33 @@ export function HabitProvider({ children }: HabitProviderProps) {
         });
     }
   }
+
+  function toggleWishlist(card: CardBrief) {
+    if (!user) return;
+    const wishlisted = wishlist.some((item) => item.id === card.id);
+    const item = { id: card.id, name: card.name, image: card.image };
+
+    setWishlist((curr) =>
+      wishlisted ? curr.filter((w) => w.id !== card.id) : [...curr, item],
+    );
+
+    if (wishlisted) {
+      fetch(`/api/wishlist/${encodeURIComponent(card.id)}`, {
+        method: "DELETE",
+      });
+    } else {
+      fetch("/api/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item),
+      });
+    }
+  }
+
+  const markGiftsSeen = useCallback(() => {
+    setUnseenGifts(0);
+    fetch("/api/gifts/seen", { method: "POST" });
+  }, []);
 
   function addHabit(name: string) {
     if (user) {
@@ -254,11 +298,17 @@ export function HabitProvider({ children }: HabitProviderProps) {
         packPoints,
         preferredPack,
         collectedCards,
+        wishlist,
+        unseenGifts,
         login,
         signup,
         logout,
         claimPack,
         setPreferredPack,
+        refreshData: loadUserData,
+        toggleWishlist,
+        refreshUnseenGifts,
+        markGiftsSeen,
         addHabit,
         deleteHabit,
         toggleHabit,

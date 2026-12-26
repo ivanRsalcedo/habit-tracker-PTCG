@@ -1,20 +1,16 @@
 import { Router } from "express";
-import { requireAuth } from "./auth.ts";
+import { getUserId, requireAuth } from "./auth.ts";
 import { prisma } from "./db.ts";
-import type { PublicUser } from "./strategies/local.ts";
+import { removeFromWishlist } from "./wishlist.ts";
 
 const COMPLETIONS_PER_PACK = 3;
 
 export const habitsRouter = Router();
 habitsRouter.use(requireAuth);
 
-function getUserId(req: Express.Request) {
-  return (req.user as PublicUser).id;
-}
-
 habitsRouter.get("/data", async (req, res) => {
   const userId = getUserId(req);
-  const [user, habits, cards] = await Promise.all([
+  const [user, habits, cards, wishlist] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { packPoints: true, preferredPack: true },
@@ -28,11 +24,20 @@ habitsRouter.get("/data", async (req, res) => {
       where: { userId },
       select: { cardId: true, name: true, image: true, count: true },
     }),
+    prisma.wishlistItem.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
   res.json({
     packPoints: user?.packPoints ?? 0,
     preferredPack: user?.preferredPack ?? "base1",
+    wishlist: wishlist.map((item) => ({
+      id: item.cardId,
+      name: item.name,
+      image: item.image,
+    })),
     habits: habits.map((habit) => ({
       id: habit.id,
       name: habit.name,
@@ -155,6 +160,7 @@ habitsRouter.post("/packs/claim", async (req, res) => {
     });
     if (updated.count === 0) return null;
 
+    const acquiredIds: string[] = [];
     for (const card of cards) {
       const cardId = String(card.id ?? "");
       const name = String(card.name ?? "");
@@ -166,7 +172,9 @@ habitsRouter.post("/packs/claim", async (req, res) => {
         create: { userId, cardId, name, image, count: 1 },
         update: { count: { increment: 1 } },
       });
+      acquiredIds.push(cardId);
     }
+    await removeFromWishlist(tx, userId, acquiredIds);
 
     const user = await tx.user.findUniqueOrThrow({
       where: { id: userId },
