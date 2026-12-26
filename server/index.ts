@@ -9,6 +9,7 @@ import { habitsRouter } from "./habits.ts";
 import { wishlistRouter } from "./wishlist.ts";
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json());
 
 app.use(
@@ -40,9 +41,11 @@ app.use("/api", habitsRouter);
 app.use("/api", friendsRouter);
 app.use("/api", wishlistRouter);
 
-const port = Number(process.env.PORT ?? 3001);
-app.listen(port, () => {
-  console.log(`API running at http://localhost:${port}`);
-});
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT ?? 3001);
+  app.listen(port, () => {
+    console.log(`API running at http://localhost:${port}`);
+  });
+}
 
 export default app;
