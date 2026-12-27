@@ -30,21 +30,28 @@ authRouter.post("/signup", async (req, res, next) => {
   const username = String(req.body?.username ?? "").trim();
   const password = String(req.body?.password ?? "");
 
-  if (!email.includes("@")) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     res.status(400).json({ error: "Enter a valid email." });
     return;
   }
-  if (username.length < 3) {
-    res.status(400).json({ error: "Username must be at least 3 characters." });
+  if (!/^[a-zA-Z0-9_-]{3,20}$/.test(username)) {
+    res.status(400).json({
+      error: "Username must be 3–20 characters (letters, numbers, _ or -).",
+    });
     return;
   }
-  if (password.length < 8) {
-    res.status(400).json({ error: "Password must be at least 8 characters." });
+  if (password.length < 8 || password.length > 72) {
+    res.status(400).json({ error: "Password must be 8–72 characters." });
     return;
   }
 
   const existing = await prisma.user.findFirst({
-    where: { OR: [{ email }, { username }] },
+    where: {
+      OR: [
+        { email },
+        { username: { equals: username, mode: "insensitive" } },
+      ],
+    },
   });
   if (existing) {
     res.status(409).json({

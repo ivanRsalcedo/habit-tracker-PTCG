@@ -82,10 +82,13 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
         {mode === "signup" && (
           <Input
             type="text"
-            placeholder="Username (min 3 chars)"
+            placeholder="Username (3–20 chars)"
             aria-label="Username"
             required
             minLength={3}
+            maxLength={20}
+            pattern="[a-zA-Z0-9_\-]{3,20}"
+            title="3–20 characters: letters, numbers, _ or -"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
@@ -96,6 +99,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
           aria-label="Password"
           required
           minLength={mode === "signup" ? 8 : undefined}
+          maxLength={mode === "signup" ? 72 : undefined}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

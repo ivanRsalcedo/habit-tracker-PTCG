@@ -54,7 +54,9 @@ friendsRouter.post("/friends/request", async (req, res) => {
     return;
   }
 
-  const target = await prisma.user.findUnique({ where: { username } });
+  const target = await prisma.user.findFirst({
+    where: { username: { equals: username, mode: "insensitive" } },
+  });
   if (!target) {
     res.status(404).json({ error: "User not found." });
     return;
