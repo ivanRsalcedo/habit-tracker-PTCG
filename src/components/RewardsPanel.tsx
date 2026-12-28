@@ -52,7 +52,7 @@ export function RewardsPanel() {
       aria-label="Card rewards"
       className="grid gap-4 rounded-lg border-2 border-dark bg-linear-to-b/srgb from-panel to-panel-end p-4 shadow-panel sm:grid-cols-2 sm:gap-5"
     >
-      <div className="flex items-center justify-center sm:border-r sm:border-page sm:pr-5">
+      <div className="flex items-center justify-center sm:border-r sm:border-white/10 sm:pr-5">
         <div className="flex w-full max-w-64 items-center justify-center h-28">
           {!selectedSet ? (
             <span role="status">Loading pack…</span>
